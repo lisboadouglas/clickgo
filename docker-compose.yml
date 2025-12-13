@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: clickgo_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: clickgo
+      POSTGRES_USER: clickgo
+      POSTGRES_PASSWORD: pass@12345
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend/Dockerfile
+    container_name: clickgo_backend
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      - postgres
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: clickgo
+      DB_USERNAME: clickgo
+      DB_PASSWORD: pass@12345
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/frontend/Dockerfile
+    container_name: clickgo_frontend
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
