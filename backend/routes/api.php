@@ -14,4 +14,10 @@ Route::middleware('auth:api')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/refresh', [AuthController::class, 'refresh']);
     });
+
+    Route::prefix('travel')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\TravelOrderController::class, 'index']);
+        Route::post('/', [\App\Http\Controllers\Api\TravelOrderController::class, 'store']);
+        Route::patch('/{order}/status', [\App\Http\Controllers\Api\TravelOrderController::class, 'updateStatus']);
+    });
 });
