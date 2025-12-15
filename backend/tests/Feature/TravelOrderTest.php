@@ -1,8 +1,9 @@
 <?php
 
-use App\Enums\TravelOrderStatus;
-use App\Models\TravelOrder;
 use App\Models\User;
+use App\Models\TravelOrder;
+use App\Enums\TravelOrderStatus;
+use App\Services\TravelOrders\TravelOrderService;
 
 it('permite que o usuário autenticado crie um pedido de viagem', function () {
     $user = User::factory()->create();
@@ -67,4 +68,15 @@ it('permite admin aprovar pedido de viagem', function () {
         ])
         ->assertStatus(200)
         ->assertJsonPath('data.status', TravelOrderStatus::APPROVED->value);
+});
+it('cria notificação ao alterar status', function () {
+    $user = User::factory()->create();
+    $order = TravelOrder::factory()->create([
+        'user_id' => $user->id,
+    ]);
+
+    app(TravelOrderService::class)
+        ->updateStatus($order, TravelOrderStatus::APPROVED);
+
+    expect($user->notifications()->count())->toBe(1);
 });

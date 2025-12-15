@@ -35,6 +35,7 @@ class TravelOrderService
     {
         $order->update(['status' => $status]);
         event(new TravelOrderStatusUpdated($order));
+        $this->notifyStatusChange($order);
         return $order->refresh();
     }
 
@@ -45,5 +46,19 @@ class TravelOrderService
         }
         $order->update(['status' => TravelOrderStatus::CANCELLED]);
         return $order->refresh();
+    }
+
+    private function notifyStatusChange(TravelOrder $order): void
+    {
+        $order->user->notifications()->create([
+            'type' => 'travel_order',
+            'title' => 'Status do pedido atualizado',
+            'message' => match ($order->status) {
+                TravelOrderStatus::APPROVED => 'Seu pedido de viagem foi aprovado.',
+                TravelOrderStatus::REJECTED => 'Seu pedido de viagem foi rejeitado.',
+                TravelOrderStatus::CANCELLED => 'Seu pedido de viagem foi cancelado.',
+                default => 'Status atualizado.',
+            },
+        ]);
     }
 }

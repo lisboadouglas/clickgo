@@ -11,7 +11,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class TravelOrderStatusUpdated
+class TravelOrderStatusUpdated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -27,10 +27,26 @@ class TravelOrderStatusUpdated
      *
      * @return array<int, \Illuminate\Broadcasting\Channel>
      */
-    public function broadcastOn(): array
+    public function broadcastOn(): PrivateChannel
+    {
+        return new PrivateChannel('user.' . $this->order->user_id);
+    }
+
+    public function broadcastAs(): string
+    {
+        return 'travel-order.updated';
+    }
+
+    public function broadcastWith(): array
     {
         return [
-            new PrivateChannel('channel-name'),
+            'order_id' => $this->order->id,
+            'status' => $this->order->status->value,
+            'message' => match ($this->order->status) {
+                'approved' => 'Seu pedido foi aprovado.',
+                'cancelled' => 'Seu pedido foi cancelado.',
+                default => 'Status do pedido atualizado.',
+            },
         ];
     }
 }
