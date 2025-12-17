@@ -17,10 +17,12 @@ Route::middleware('auth:api')->group(function () {
         Route::post('/refresh', [AuthController::class, 'refresh']);
     });
 
-    Route::prefix('travel')->group(function () {
+    Route::prefix('travels')->group(function () {
         Route::get('/', [TravelOrderController::class, 'index']);
+        Route::get('/{order}', [TravelOrderController::class, 'show']);
         Route::post('/', [TravelOrderController::class, 'store']);
         Route::patch('/{order}/status', [TravelOrderController::class, 'updateStatus']);
+        Route::post('/{order}/cancel', [TravelOrderController::class, 'cancel']);
     });
 
     Route::prefix('notifications')->group(function () {

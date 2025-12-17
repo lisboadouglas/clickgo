@@ -11,7 +11,7 @@ it('permite que o usuário autenticado crie um pedido de viagem', function () {
 
     $response = $this
         ->withHeader('Authorization', "Bearer {$token}")
-        ->postJson('/api/travel', [
+        ->postJson('/api/travels', [
             'destination' => 'São Paulo',
             'departure_date' => '2025-01-10',
             'return_date' => '2025-01-20',
@@ -34,7 +34,7 @@ it('lista apenas os pedidos do usuário autenticado', function () {
 
     $response = $this
         ->withHeader('Authorization', "Bearer {$token}")
-        ->getJson('/api/travel');
+        ->getJson('/api/travels');
 
     $response
         ->assertStatus(200)
@@ -49,7 +49,7 @@ it('bloqueia usuário comum ao tentar atualizar status', function () {
 
     $this
         ->withHeader('Authorization', "Bearer {$token}")
-        ->patchJson("/api/travel/{$order->id}/status", [
+        ->patchJson("/api/travels/{$order->id}/status", [
             'status' => TravelOrderStatus::APPROVED->value,
         ])
         ->assertStatus(403);
@@ -63,7 +63,7 @@ it('permite admin aprovar pedido de viagem', function () {
 
     $this
         ->withHeader('Authorization', "Bearer {$token}")
-        ->patchJson("/api/travel/{$order->id}/status", [
+        ->patchJson("/api/travels/{$order->id}/status", [
             'status' => TravelOrderStatus::APPROVED->value,
         ])
         ->assertStatus(200)

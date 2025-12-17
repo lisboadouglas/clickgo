@@ -27,6 +27,12 @@ class TravelOrderController extends Controller
         return TravelOrderResource::collection($orders);
     }
 
+    public function show(TravelOrder $order): TravelOrderResource
+    {
+        $order = $this->service->getById(auth()->user(), $order->id);
+        return TravelOrderResource::make($order);
+    }
+
     public function store(TravelOrderCreate $request): Response
     {
         $order = $this->service->create(auth()->user(), $request->validated());

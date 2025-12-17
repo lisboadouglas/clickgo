@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\TravelOrderStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,6 +21,13 @@ class TravelOrderResource extends JsonResource
             'departure_date' => $this->departure_date->toDateString(),
             'return_date' => $this->return_date->toDateString(),
             'status' => $this->status->value,
+            'created_at' => $this->created_at->toDateTimeString(),
+            'updated_at' => $this->updated_at->toDateTimeString(),
+            'user' => [
+                'id' => $this->user->id,
+                'name' => $this->user->name,
+                'email' => $this->user->email,
+            ],
         ];
     }
 }

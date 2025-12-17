@@ -16,7 +16,7 @@ it('impede usuário de alterar pedido que não é seu', function () {
     $token = auth('api')->login($attacker);
 
     $this->withHeader('Authorization', "Bearer {$token}")
-        ->patchJson("/api/travel/{$order->id}/status", [
+        ->patchJson("/api/travels/{$order->id}/status", [
             'status' => TravelOrderStatus::APPROVED->value,
         ])
         ->assertStatus(403);

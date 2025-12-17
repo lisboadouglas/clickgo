@@ -31,6 +31,13 @@ class TravelOrderService
             ->get();
     }
 
+    public function getById(User $user, int $orderId): TravelOrder
+    {
+        return TravelOrder::with('user')->where('user_id', $user->id)
+            ->where('id', $orderId)
+            ->firstOrFail();
+    }
+
     public function updateStatus(TravelOrder $order, TravelOrderStatus $status): TravelOrder
     {
         $order->update(['status' => $status]);
