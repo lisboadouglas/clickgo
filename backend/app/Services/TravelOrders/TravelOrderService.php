@@ -23,19 +23,34 @@ class TravelOrderService
 
     public function list(User $user, array $filters = []): Collection
     {
-        return TravelOrder::query()
-            ->where('user_id', $user->id)
-            ->when($filters['status'] ?? null, function ($query, $status) {
-                $query->where('status', $status);
-            })
-            ->get();
+        $query = TravelOrder::query();
+
+        if ($user->role !== 'admin') {
+            $query->where('user_id', $user->id);
+        }
+
+        if (!empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (!empty($filters['date_from'])) {
+            $query->whereDate('departure_date', '>=', $filters['date_from']);
+        }
+        if (!empty($filters['date_to'])) {
+            $query->whereDate('return_date', '<=', $filters['date_to']);
+        }
+
+        return $query->get();
     }
 
     public function getById(User $user, int $orderId): TravelOrder
     {
-        return TravelOrder::with('user')->where('user_id', $user->id)
-            ->where('id', $orderId)
-            ->firstOrFail();
+        $query = TravelOrder::query();
+        if ($user->role !== 'admin') {
+            $query->where('user_id', $user->id);
+        }
+
+        return $query->with('user')->where('id', $orderId)->firstOrFail();
     }
 
     public function updateStatus(TravelOrder $order, TravelOrderStatus $status): TravelOrder

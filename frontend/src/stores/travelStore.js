@@ -30,7 +30,6 @@ export const useTravelStore = defineStore("travel", () => {
     error.value = null;
     try {
       const response = await travelService.getTravelById(id);
-      console.log(response);
       currentTravel.value = response;
     } catch (err) {
       error.value = err.message;

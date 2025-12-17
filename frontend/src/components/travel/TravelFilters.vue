@@ -15,7 +15,7 @@
         </label>
         <select v-model="localFilters.status" @change="handleFilterChange" class="input">
           <option value="">Todos</option>
-          <option value="pending">Pendente</option>
+          <option value="requested">Pendente</option>
           <option value="approved">Aprovada</option>
           <option value="cancelled">Cancelada</option>
         </select>

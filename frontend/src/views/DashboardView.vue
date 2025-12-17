@@ -102,6 +102,8 @@ import { TRAVEL_STATUS } from '@/constants/travelStatus'
 const travelStore = useTravelStore()
 const authStore = useAuthStore()
 
+
+
 const stats = computed(() => {
   const travels = travelStore.travels
   return {
@@ -121,4 +123,6 @@ onMounted(async () => {
   await authStore.loadUser()
   await travelStore.fetchTravels()
 })
+
+
 </script>

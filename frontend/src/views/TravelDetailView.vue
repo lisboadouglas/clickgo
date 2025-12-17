@@ -90,6 +90,10 @@
         <div v-if="travelStore.currentTravel.status === 'requested'" class="card p-6">
           <h3 class="text-lg font-semibold text-secondary-900 mb-4">Ações</h3>
           <div class="flex items-center gap-4">
+            <button v-if="canApprove" @click="showApproveModal = true" class="btn btn-success"
+              :disabled="travelStore.loading">
+              Aprovar Viagem
+            </button>
             <button @click="showCancelModal = true" class="btn btn-danger" :disabled="travelStore.loading">
               Cancelar Viagem
             </button>
@@ -101,6 +105,32 @@
         <p class="text-secondary-600">Viagem não encontrada</p>
       </div>
     </div>
+
+    <ModalDialog v-model="showApproveModal" title="Confirmar Aprovação" size="md">
+      <div class="space-y-4">
+        <p class="text-secondary-700">
+          Tem certeza que deseja aprovar esta solicitação de viagem?
+        </p>
+
+        <div class="bg-success-50 border border-success-200 rounded-lg p-4">
+          <p class="text-sm text-success-800">
+            Após a aprovação, o solicitante não poderá mais cancelar esta viagem.
+          </p>
+        </div>
+      </div>
+
+      <template #footer>
+        <button @click="showApproveModal = false" class="btn btn-secondary" :disabled="travelStore.loading">
+          Não, voltar
+        </button>
+
+        <button @click="handleApprove" class="btn btn-success" :disabled="travelStore.loading">
+          <span v-if="!travelStore.loading">Sim, aprovar</span>
+          <span v-else>Aprovando...</span>
+        </button>
+      </template>
+    </ModalDialog>
+
 
     <ModalDialog v-model="showCancelModal" title="Confirmar Cancelamento" size="md">
       <div class="space-y-4">
@@ -128,32 +158,54 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
 import { useTravelStore } from '@/stores/travelStore'
 import { useToast } from '@/composables/useToast'
-import { formatDate, formatDateTime, formatCurrency, calculateDays } from '@/utils/formatters'
+import { formatDate, formatDateTime, calculateDays } from '@/utils/formatters'
+
 import MainLayout from '@/components/layout/MainLayout.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ModalDialog from '@/components/common/ModalDialog.vue'
 
+
 const route = useRoute()
 const router = useRouter()
 const travelStore = useTravelStore()
 const toast = useToast()
+const authStore = useAuthStore()
 
+const showApproveModal = ref(false)
 const showCancelModal = ref(false)
+
+const canApprove = computed(() => ['admin'].includes(authStore.user?.role));
+
+
+const handleApprove = async () => {
+  try {
+    await travelStore.updateTravelStatus(route.params.id, 'approved')
+    toast.success('Sucesso!', 'Viagem aprovada com sucesso')
+    showApproveModal.value = false
+    router.push('/travel/' + route.params.id)
+  } catch (err) {
+    toast.error('Erro', err.message || 'Erro ao aprovar viagem')
+  }
+}
 
 const handleCancel = async () => {
   try {
     await travelStore.cancelTravel(route.params.id)
     toast.success('Sucesso!', 'Viagem cancelada com sucesso')
     showCancelModal.value = false
+    router.push('/travel/' + route.params.id)
   } catch (err) {
     toast.error('Erro', err.message || 'Erro ao cancelar viagem')
   }
 }
+
+
 
 onMounted(async () => {
   await travelStore.fetchTravelById(route.params.id)

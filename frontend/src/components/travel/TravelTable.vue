@@ -11,6 +11,11 @@
               Período
             </th>
 
+            <th v-if="userRole === 'admin'"
+              class="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider">
+              Solicitante
+            </th>
+
             <th class="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider">
               Status
             </th>
@@ -50,6 +55,15 @@
               </div>
             </td>
 
+            <td v-if="userRole === 'admin'" class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-secondary-900">
+                {{ travel.user.name }}
+              </div>
+              <div class="text-sm text-secondary-500">
+                {{ travel.user.email }}
+              </div>
+            </td>
+
             <td class="px-6 py-4 whitespace-nowrap">
               <StatusBadge :status="travel.status" />
             </td>
@@ -74,7 +88,12 @@
 <script setup>
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { formatDate, formatCurrency } from '@/utils/formatters'
+import { useAuthStore } from '@/stores/authStore';
+import { computed } from 'vue';
 
+const authStore = useAuthStore();
+
+const userRole = computed(() => authStore.user?.role || 'guest');
 defineProps({
   travels: {
     type: Array,

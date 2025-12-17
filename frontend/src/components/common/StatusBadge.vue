@@ -7,13 +7,15 @@
 <script setup>
 import { computed } from 'vue'
 import { TRAVEL_STATUS_META } from '@/constants/travelStatusMeta'
+import { TRAVEL_STATUS } from '@/constants/travelStatus'
 
 const props = defineProps({
   status: {
     type: String,
     required: true,
-    validator: (value) => ['requested', 'approved', 'cancelled'].includes(value)
-  }
+    validator: (value) =>
+      Object.values(TRAVEL_STATUS).includes(value),
+  },
 })
 
 const meta = computed(() => {
@@ -25,12 +27,6 @@ const meta = computed(() => {
   )
 })
 
-const statusText = computed(() => {
-  const texts = {
-    requested: 'Solicitada',
-    approved: 'Aprovada',
-    cancelled: 'Cancelada'
-  }
-  return texts[props.status]
-})
+const badgeClass = computed(() => meta.value.class)
+const statusText = computed(() => meta.value.label)
 </script>
