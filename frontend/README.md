@@ -1,6 +1,6 @@
 # Sistema de Solicitação de Viagens
 
-Frontend o CLick&Go, aplicação de gerenciamento de solicitações de viagens corporativas desenvolvido em Vue.js 3 com Composition API, Vite, Tailwind CSS e Pinia e integrado ao Backend Laravel.
+Frontend doo CLick&Go, aplicação de gerenciamento de solicitações de viagens corporativas desenvolvido em Vue.js 3 com Composition API, Vite, Tailwind CSS e Pinia e integrado ao Backend Laravel.
 
 ## 🚀 Tecnologias Utilizadas
 
@@ -51,7 +51,6 @@ click-go/
 │   ├── assets/               # CSS e recursos estáticos
 │   │   └── main.css         # Configuração do Tailwind
 │   ├── components/
-│   │   ├── auth/            # Componentes de autenticação
 │   │   ├── common/          # Componentes reutilizáveis
 │   │   │   ├── LoadingSpinner.vue
 │   │   │   ├── ToastNotification.vue
@@ -65,9 +64,13 @@ click-go/
 │   │       └── TravelFilters.vue
 │   ├── composables/         # Composables reutilizáveis
 │   │   └── useToast.js
+|   ├── constants/           # Constants de status
+|   |   ├── travelStatus.js
+│   │   └── travelStatusMeta.js
 │   ├── router/              # Configuração de rotas
 │   │   └── index.js
-│   ├── services/            # Serviços de API (mock)
+│   ├── services/            # Serviços de API
+│   │   ├── api.js
 │   │   ├── authService.js
 │   │   └── travelService.js
 │   ├── stores/              # Stores Pinia
@@ -83,6 +86,7 @@ click-go/
 │   │   └── TravelDetailView.vue
 │   ├── App.vue              # Componente raiz
 │   └── main.js              # Ponto de entrada
+├── .env-example
 ├── index.html               # HTML principal
 ├── package.json             # Dependências
 ├── vite.config.js           # Configuração do Vite
@@ -106,6 +110,30 @@ cd frontend
 npm install
 ```
 
+## ⚙️ Configuração de Ambiente
+
+Antes de iniciar o projeto, é necessário configurar as variáveis de ambiente.
+
+Crie um arquivo `.env` a partir do exemplo:
+
+```bash
+cp .env-example .env
+```
+
+- Variáveis disponíveis
+
+```env
+# URL base da API Backend
+
+VITE_API_BASE_URL=http://localhost:8000/api
+
+# Nome da aplicação
+
+VITE_APP_NAME=ClickGo
+```
+
+Adicione corretamente a url do backend
+
 ### Desenvolvimento
 
 ```bash
@@ -127,36 +155,14 @@ npm run preview
 
 ## 👤 Usuários de Teste
 
-O sistema possui dados mockados para testes. Use as seguintes credenciais:
+Registre novas contas e acesse.
 
-**Usuário 1:**
+Existe uma conta de usuário com regra de admin na seeder do backend
 
-- Email: `joao@example.com`
-- Senha: `123456`
+**Usuário ADMIN:**
 
-**Usuário 2:**
-
-- Email: `maria@example.com`
-- Senha: `123456`
-
-## 🎨 Tema de Cores
-
-O projeto utiliza um tema personalizado definido no Tailwind:
-
-- **Primary (Azul)**: Ações principais, links, botões primários
-- **Secondary (Cinza)**: Texto, backgrounds neutros
-- **Success (Verde)**: Confirmações, status aprovado
-- **Warning (Amarelo)**: Alertas, status pendente
-- **Danger (Vermelho)**: Erros, cancelamentos, rejeições
-
-## 📱 Responsividade
-
-O sistema é totalmente responsivo e otimizado para:
-
-- 📱 Mobile (320px+)
-- 📱 Tablet (768px+)
-- 💻 Desktop (1024px+)
-- 🖥️ Wide screens (1280px+)
+- Email: `admin@clickgo.com.br`
+- Senha: `Admin@123`
 
 ## 🔐 Autenticação e Segurança
 
@@ -164,36 +170,6 @@ O sistema é totalmente responsivo e otimizado para:
 - Token JWT armazenado no localStorage
 - Redirecionamento automático para login quando não autenticado
 - Logout limpa todos os dados de sessão
-
-## 🔄 Integração com Backend
-
-Os serviços estão preparados para integração com backend real:
-
-1. **authService.js** - Substituir funções mock por chamadas HTTP reais
-2. **travelService.js** - Substituir funções mock por chamadas HTTP reais
-3. Configurar base URL da API
-4. Adicionar interceptors do Axios para token JWT
-
-Exemplo de integração:
-
-```javascript
-// services/api.js
-import axios from "axios";
-
-const api = axios.create({
-  baseURL: process.env.VITE_API_URL || "http://localhost:3000/api",
-});
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-export default api;
-```
 
 ## 📄 Licença
 

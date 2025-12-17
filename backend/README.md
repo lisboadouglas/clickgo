@@ -1,143 +1,75 @@
-# Travel Order System
+# Click&Go – Backend API
 
-Este projeto implementa um sistema de gerenciamento de pedidos de viagem, utilizando Laravel 12.x para o backend, Vue.js 3.x para o frontend (a ser implementado posteriormente), PostgreSQL como banco de dados, e JWT para autenticação.
+API Backend do sistema Click&Go, responsável pelo gerenciamento de usuários, autenticação e solicitações de viagens corporativas.
 
-Estrutura do Projeto
-Tecnologias Utilizadas:
+Desenvolvido em Laravel com autenticação JWT e controle de permissões via Policies.
 
-Laravel 12.x (Backend)
+---
 
-Vue.js 3.x (Frontend - a ser implementado posteriormente)
+## 🚀 Tecnologias Utilizadas
 
-PostgreSQL (Banco de Dados)
+-   Laravel 10+
+-   PHP 8.2+
+-   PostgreSQL / MySQL
+-   JWT Auth
+-   Policies e Gates (Autorização)
+-   Migrations & Seeders
 
-JWT (Autenticação)
+---
 
-Laravel Echo com WebSockets (Notificações em tempo real)
+## 📋 Funcionalidades
 
-Queues (Assíncrono para Processamento de Eventos)
+### Autenticação
 
-Instalação e Configuração
+-   Login com JWT
+-   Cadastro de usuários
+-   Retorno de usuário autenticado
+-   Controle de sessão por token
 
-1. Clonar o repositório
-   git clone <repository-url>
-   cd <project-folder>
+### Solicitações de Viagem
 
-2. Configuração do Docker
+-   Criar solicitação
+-   Listar solicitações (usuário ou admin)
+-   Visualizar detalhes
+-   Cancelar solicitação (regras por status)
+-   Aprovar solicitação (admin)
 
-Crie os containers com o Docker Compose.
+---
 
-docker-compose up -d
+## ⚙️ Configuração de Ambiente
 
-Acesse o container do backend:
+Crie o arquivo `.env` a partir do exemplo:
 
-docker compose exec backend bash
+```bash
+cp .env-example .env
+```
 
-Instale as dependências do backend:
+Configure as variáveis de acordo com o seu ambiente.
+
+## 🛠️ Instalação
+
+```bash
+cd backend
 
 composer install
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
 
-Instale as dependências do frontend (caso precise futuramente):
+```
 
-cd frontend
-npm install
+A API estará disponível em: http://localhost:8000
 
-3. Configuração do Banco de Dados
+## 👤 Usuário Admin
 
-No arquivo .env do backend, configure as variáveis do banco de dados:
+Um usuário administrador é criado automaticamente via seeder:
 
-DB_CONNECTION=pgsql
-DB_HOST=postgres
-DB_PORT=5432
-DB_DATABASE=clickgo
-DB_USERNAME=clickgo
-DB_PASSWORD=pass@12345
+-   Email: admin@clickgo.com.br
+-   Senha: Admin@123
 
-Execute as migrations para criar as tabelas no banco:
+## 🔐 Autorização
 
-php artisan migrate
-
-4. Configuração de Broadcasting (Laravel Echo)
-
-Durante a instalação, o Laravel pedirá para escolher o driver de broadcasting. Neste caso, escolhemos o driver Laravel Reverb.
-
-Verifique a configuração no arquivo config/broadcasting.php para garantir que o driver correto esteja selecionado.
-
-5. Configuração do WebSocket
-
-Configure o Laravel Echo no frontend (a ser implementado).
-
-6. Autenticação JWT
-
-Para autenticação, usamos o JWT para proteger as rotas do backend. O fluxo de autenticação é o seguinte:
-
-O usuário se autentica via login com email e senha.
-
-O backend retorna um token JWT.
-
-O token é armazenado no frontend (pode ser no localStorage ou cookies).
-
-Esse token é enviado nas requisições subsequentes para as rotas protegidas.
-
-7. Envio de Notificações
-
-A cada atualização de status de um pedido de viagem, uma notificação será enviada ao usuário. Para o envio de notificações, estamos utilizando o modelo de notificação do Laravel.
-
-Notificação é enviada para o usuário após a atualização de status:
-
-$order->user->notifications()->create([
-    'type' => 'travel_order',
-    'title' => 'Status do pedido atualizado',
-    'message' => match($status) {
-TravelOrderStatus::APPROVED => 'Seu pedido de viagem foi aprovado.',
-TravelOrderStatus::REJECTED => 'Seu pedido de viagem foi rejeitado.',
-TravelOrderStatus::CANCELLED => 'Seu pedido de viagem foi cancelado.',
-default => 'O status do seu pedido de viagem foi atualizado.',
-},
-]);
-
-8. Criando Pedidos e Atualizando Status
-
-O TravelOrderController é responsável pelas seguintes ações:
-
-index: Listar todos os pedidos de viagem do usuário.
-
-store: Criar um novo pedido de viagem.
-
-updateStatus: Atualizar o status de um pedido (admin pode atualizar, mas o próprio usuário não pode atualizar seu pedido se estiver aprovado).
-
-cancel: Cancelar o pedido (somente admin pode cancelar pedidos que não estejam aprovados).
-
-9. Policy de Segurança
-
-As políticas de autorização (TravelOrderPolicy) estão configuradas para garantir que apenas administradores possam atualizar ou cancelar pedidos de viagem. Um usuário comum pode apenas visualizar e criar pedidos próprios.
-
-10. Testes
-
-O backend foi testado com Pest e PHPUnit. Todos os testes necessários foram implementados para garantir que:
-
-Usuários possam se autenticar com JWT.
-
-Ações de criação, listagem, atualização e cancelamento de pedidos de viagem sejam realizadas corretamente.
-
-As permissões de segurança (policies) estejam funcionando conforme esperado.
-
-Para rodar os testes, use o comando:
-
-docker-compose exec backend php artisan test
-
-Testes Implementados
-
-AuthTest: Testa o fluxo de autenticação (login, refresh token, logout).
-
-TravelOrderTest: Testa a criação de pedidos, listagem e atualização de status.
-
-TravelOrderPolicyTest: Testa as permissões de atualização e cancelamento de pedidos.
-
-TravelOrderServiceTest: Testa o serviço de pedidos de viagem.
-
-TravelOrderEventTest: Testa se o evento de atualização de status dispara corretamente.
-
-Conclusão
-
-Este projeto foi construído para demonstrar uma implementação robusta de um sistema de pedidos de viagem com autenticação JWT, filas para tarefas assíncronas (futuro) e WebSockets para notificações em tempo real. A estrutura segue boas práticas de design como SOLID, DRY e TDD, garantindo código limpo, modular e testável.
+-   Usuários comuns podem visualizar e cancelar apenas suas próprias solicitações
+-   Usuários admin podem visualizar todas as solicitações
+-   Apenas admin pode aprovar solicitações
+-   Regras aplicadas via Policies
